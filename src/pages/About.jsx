@@ -1,8 +1,10 @@
 import LayoutWithSidebar from "../components/LayoutWithSidebar";
 
+import { getLoggedUser, getApiUser } from "../utils/authHelpers";
+
 export default function About() {
-  const userData = JSON.parse(localStorage.getItem("loggedUser"));
-  const apiUser = JSON.parse(localStorage.getItem("apiUser") || "null");
+  const userData = getLoggedUser();
+  const apiUser = getApiUser();
   
   const content = (
     <div className="page-container text-center">

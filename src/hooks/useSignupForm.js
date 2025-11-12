@@ -5,9 +5,7 @@ import * as yup from "yup";
 import { useNavigate } from "react-router-dom";
 import {
   DEFAULT_PHONE,
-  normalizePhones,
   formatPhonesForStorage,
-  getLoggedUser,
   registerUser,
 } from "../utils/authHelpers";
 
@@ -63,21 +61,20 @@ const signupSchema = yup.object({
  */
 export default function useSignupForm({ setUserData }) {
   const navigate = useNavigate();
-  const loggedUser = getLoggedUser();
 
   // Initialize form with react-hook-form
   const methods = useForm({
     resolver: yupResolver(signupSchema),
     mode: "onSubmit",
     defaultValues: {
-      firstName: loggedUser?.firstName ?? "",
-      lastName: loggedUser?.lastName ?? "",
-      hobby: loggedUser?.hobby ?? "",
-      gender: loggedUser?.gender ?? "",
-      email: loggedUser?.email ?? "",
-      phones: normalizePhones(loggedUser?.phones),
-      country: loggedUser?.country ?? "",
-      city: loggedUser?.city ?? "",
+      firstName: "",
+      lastName: "",
+      hobby: "",
+      gender: "",
+      email: "",
+      phones: [DEFAULT_PHONE],
+      country: "",
+      city: "",
       password: "",
       confirmPassword: "",
     },

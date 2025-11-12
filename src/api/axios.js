@@ -4,9 +4,11 @@ const api = axios.create({
   baseURL: "https://dummyjson.com",
 });
 
+import { getAccessToken } from "../utils/authHelpers";
+
 // Attach token if available (skip for /auth/login)
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem("accessToken");
+  const token = getAccessToken();
   const url = (config?.url || "").toString();
   const isLogin = url.includes("/auth/login");
   config.headers = config.headers || {};

@@ -1,8 +1,9 @@
 import useAuth from "../hooks/useAuth";
+import { getLoggedUser } from "../utils/authHelpers";
 
 export default function Info({ userData }) {
   const { apiUser } = useAuth();
-  const localUser = userData ?? JSON.parse(localStorage.getItem("loggedUser") || "null");
+  const localUser = userData ?? getLoggedUser();
   const data = apiUser || localUser || {};
 
   return (

@@ -4,7 +4,7 @@ import Modal from "../../components/Modal";
 
 export default function TodoModal({ isOpen, onClose, todo, onSave }) {
   const [mode, setMode] = useState("view");
-  const isEdit = !!todo?.id || !!todo?.tempId;
+  const isEdit = !!todo?.id;
 
   const { register, handleSubmit, reset } = useForm({
     defaultValues: {
@@ -43,7 +43,7 @@ export default function TodoModal({ isOpen, onClose, todo, onSave }) {
       {mode === "view" && todo ? (
         <div>
           <div style={{ marginBottom: "20px" }}>
-            <p><strong>ID:</strong> {todo.id || todo.tempId}</p>
+            <p><strong>ID:</strong> {todo.id}</p>
             <p><strong>Todo:</strong> {todo.todo}</p>
             <p><strong>User ID:</strong> {todo.userId}</p>
             <p><strong>Status:</strong> {todo.completed ? "✓ Completed" : "○ Open"}</p>

@@ -23,7 +23,7 @@ export function hasLocalAuth(userData = null) {
  * @returns {boolean} - check accessToken trong lcS -> true
  */
 export function hasApiAuth() {
-  return !!localStorage.getItem("accessToken");
+  return !!getAccessToken();
 }
 
 /**
@@ -46,6 +46,7 @@ export function isApiModeWithToken() {
 
 /**
  * Get logged user from localStorage
+ * @returns {object|null} - User object or null
  */
 export function getLoggedUser() {
   try {
@@ -55,6 +56,37 @@ export function getLoggedUser() {
     console.error("Error parsing logged user:", error);
     return null;
   }
+}
+
+/**
+ * Get API user from localStorage
+ * @returns {object|null} - API user object or null
+ */
+export function getApiUser() {
+  try {
+    const data = localStorage.getItem("apiUser");
+    return data ? JSON.parse(data) : null;
+  } catch (error) {
+    console.error("Error parsing API user:", error);
+    return null;
+  }
+}
+
+/**
+ * Get current user (based on auth mode)
+ * @returns {object|null} - Current user object or null
+ */
+export function getCurrentUser() {
+  const mode = getAuthMode();
+  return mode === "api" ? getApiUser() : getLoggedUser();
+}
+
+/**
+ * Get access token from localStorage
+ * @returns {string|null} - Access token or null
+ */
+export function getAccessToken() {
+  return localStorage.getItem("accessToken");
 }
 
 /**
@@ -109,6 +141,25 @@ export function registerUser(userData) {
     console.error("Error registering user:", error);
     return false;
   }
+}
+
+/**
+ * Logout user and clear all auth data
+ */
+export function logout() {
+  localStorage.removeItem("loggedUser");
+  localStorage.removeItem("accessToken");
+  localStorage.removeItem("apiUser");
+  localStorage.removeItem("authMode");
+  window.dispatchEvent(new Event("auth-changed"));
+}
+
+/**
+ * Set auth mode
+ * @param {'api' | 'local'} mode - Auth mode
+ */
+export function setAuthMode(mode) {
+  localStorage.setItem("authMode", mode);
 }
 
 /* ==================== PHONE HELPERS ==================== */

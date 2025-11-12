@@ -1,5 +1,6 @@
 import AppLink from "../components/AppLink";
 import useDashboardSidebar from "../hooks/useDashboardSidebar";
+import { getAuthMode, hasApiAuth } from "../utils/authHelpers";
 
 export default function LayoutWithSidebar({ children }) {
   const {
@@ -9,8 +10,8 @@ export default function LayoutWithSidebar({ children }) {
     handleLogout,
   } = useDashboardSidebar();
 
-  const authMode = localStorage.getItem("authMode") || "local";
-  const hasToken = !!localStorage.getItem("accessToken");
+  const authMode = getAuthMode();
+  const hasToken = hasApiAuth();
   const isApiMode = authMode === "api" && hasToken;
 
   return (

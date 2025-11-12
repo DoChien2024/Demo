@@ -4,6 +4,7 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 import { useNavigate } from "react-router-dom";
 import useAuth from "./useAuth";
+import { getLoggedUser } from "../utils/authHelpers";
 
 const emailRegex = /^\S+@\S+$/i;
 const AUTH_MODE_KEY = "authMode"; // 'local' | 'api'
@@ -16,9 +17,7 @@ export default function useLoginForm({ setUserData }) {
 
   const { loginApi, token, apiUser, logout } = useAuth();
 
-  const loggedLocal = useMemo(() => {
-    try { return JSON.parse(localStorage.getItem("loggedUser") || "null"); } catch { return null; }
-  }, []);
+  const loggedLocal = useMemo(() => getLoggedUser(), []);
 
   const schemaLocal = useMemo(() => yup.object({
     email: yup.string().required("Email is required").matches(emailRegex, "Invalid email format"),

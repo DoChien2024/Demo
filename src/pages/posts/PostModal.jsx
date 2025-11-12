@@ -4,7 +4,7 @@ import Modal from "../../components/Modal";
 
 export default function PostModal({ isOpen, onClose, post, onSave }) {
   const [mode, setMode] = useState("view"); // 'view' or 'edit'
-  const isEdit = !!post?.id || !!post?.tempId;
+  const isEdit = !!post?.id;
 
   const { register, handleSubmit, reset } = useForm({
     defaultValues: {
@@ -43,7 +43,7 @@ export default function PostModal({ isOpen, onClose, post, onSave }) {
       {mode === "view" && post ? (
         <div>
           <div style={{ marginBottom: "20px" }}>
-            <p><strong>ID:</strong> {post.id || post.tempId}</p>
+            <p><strong>ID:</strong> {post.id}</p>
             <p><strong>Title:</strong> {post.title}</p>
             <p><strong>User ID:</strong> {post.userId}</p>
             <p>
@@ -56,6 +56,23 @@ export default function PostModal({ isOpen, onClose, post, onSave }) {
                 post.reactions ?? 0
               )}
             </p>
+            {post.tags && post.tags.length > 0 && (
+              <p>
+                <strong>Tags:</strong>{" "}
+                {post.tags.map((tag, i) => (
+                  <span key={i} style={{ 
+                    display: "inline-block", 
+                    backgroundColor: "#e0e0e0", 
+                    padding: "2px 8px", 
+                    borderRadius: "4px", 
+                    marginRight: "4px",
+                    fontSize: "12px"
+                  }}>
+                    {tag}
+                  </span>
+                ))}
+              </p>
+            )}
             <p><strong>Body:</strong></p>
             <p style={{ whiteSpace: "pre-wrap", backgroundColor: "#f5f5f5", padding: "10px", borderRadius: "4px" }}>
               {post.body}

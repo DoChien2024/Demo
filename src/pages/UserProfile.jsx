@@ -1,5 +1,6 @@
 import { TextField, MenuItem, RadioGroup, FormControlLabel, Radio, Button } from "@mui/material";
 import { Link } from "react-router-dom";
+import { getLoggedUser } from "../utils/authHelpers";
 
 const countries = {
   Vietnam: ["Hanoi", "HCM", "Da Nang"],
@@ -7,7 +8,7 @@ const countries = {
 };
 
 export default function UserProfile({ userData }) {
-  const profile = userData ?? (JSON.parse(localStorage.getItem("loggedUser") || "null") || {});
+  const profile = userData ?? getLoggedUser() ?? {};
   const ReadOnlyField = ({ label, value, type, select = false, children, InputProps, ...rest }) => (
     <TextField
       label={label}

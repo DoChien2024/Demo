@@ -1,6 +1,7 @@
+import { useEffect } from "react";
 import Pagination from "../../components/Pagination";
 import TodoModal from "./TodoModal";
-import useListPage from "../../hooks/useListPage";
+import useTodosPage from "../../hooks/useTodosPage";
 import useListModal from "../../hooks/useListModal";
 
 export default function TodosList() {
@@ -18,20 +19,11 @@ export default function TodosList() {
     handleCreate,
     handleUpdate,
     handleDelete,
-    handleSync,
     toggleSort,
-    hasChanges,
-  } = useListPage({
-    resource: "todos",
-    endpoint: "/todos",
-    toItems: (data) => data?.todos || [],
-    defaultParams: { completed: "" },
-    filterFn: (items, params) => {
-      if (!params.completed) return items;
-      const isCompleted = params.completed === "true";
-      return items.filter((item) => !!item.completed === isCompleted);
-    },
-  });
+    handleSync,
+    hasLocalChanges,
+    refresh,
+  } = useTodosPage();
 
   const {
     modalOpen,
@@ -42,8 +34,14 @@ export default function TodosList() {
     handleSave,
   } = useListModal(handleCreate, handleUpdate);
 
+  // Fetch data on mount and when filter/sort changes
+  useEffect(() => {
+    refresh(); // Fetch todos
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [params.sortBy, params.sortOrder]);
+
   const handleToggle = (todo) => {
-    handleUpdate(todo.id || todo.tempId, { ...todo, completed: !todo.completed });
+    handleUpdate(todo.id, { ...todo, completed: !todo.completed });
   };
 
   return (
@@ -51,7 +49,6 @@ export default function TodosList() {
       <div className="list-header" style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
         <h2 style={{ marginRight: "auto" }}>
           Todos ({total})
-          {hasChanges && <span style={{ color: "orange", fontSize: "14px", marginLeft: "8px" }}>● Unsaved</span>}
         </h2>
         <select
           value={params.completed}
@@ -61,9 +58,16 @@ export default function TodosList() {
           <option value="true">Completed</option>
           <option value="false">Open</option>
         </select>
-        {hasChanges && (
-          <button onClick={handleSync} style={{ backgroundColor: "#4CAF50", color: "white" }}>
-            Sync
+        {hasLocalChanges && (
+          <button 
+            onClick={handleSync}
+            style={{ 
+              backgroundColor: "#4caf50", 
+              color: "white",
+              fontWeight: "bold" 
+            }}
+          >
+            🔄 Sync
           </button>
         )}
         <button onClick={openCreateModal}>Create</button>
@@ -87,8 +91,8 @@ export default function TodosList() {
           </thead>
           <tbody>
             {pageItems.map((t) => (
-              <tr key={t.id || t.tempId} style={{ backgroundColor: t.tempId ? "#fffacd" : "" }}>
-                <td>{t.id || t.tempId}</td>
+              <tr key={t.id}>
+                <td>{t.id}</td>
                 <td>{t.todo}</td>
                 <td>{t.userId}</td>
                 <td>
@@ -96,7 +100,7 @@ export default function TodosList() {
                 </td>
                 <td>
                   <button onClick={() => openEditModal(t)}>View/Edit</button>
-                  <button onClick={() => handleDelete(t.id || t.tempId)}>Delete</button>
+                  <button onClick={() => handleDelete(t.id)}>Delete</button>
                 </td>
               </tr>
             ))}

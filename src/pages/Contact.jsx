@@ -2,9 +2,11 @@ import LayoutWithSidebar from "../components/LayoutWithSidebar";
 import { useState } from "react";
 import { TextField, Button } from "@mui/material";
 
+import { getLoggedUser, getApiUser } from "../utils/authHelpers";
+
 export default function Contact() {
-  const userData = JSON.parse(localStorage.getItem("loggedUser"));
-  const apiUser = JSON.parse(localStorage.getItem("apiUser") || "null");
+  const userData = getLoggedUser();
+  const apiUser = getApiUser();
   
   function StateValidatedForm() {
     const [values, setValues] = useState({ name: "", email: "", message: "" });

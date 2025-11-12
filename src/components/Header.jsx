@@ -1,23 +1,14 @@
 import { NavLink } from "react-router-dom";
 import { useEffect, useState } from "react";
+import { getApiUser } from "../utils/authHelpers";
 
 export default function Header({ userData }) {
-  const [apiUser, setApiUser] = useState(() => {
-    try {
-      return JSON.parse(localStorage.getItem("apiUser") || "null");
-    } catch {
-      return null;
-    }
-  });
+  const [apiUser, setApiUser] = useState(() => getApiUser());
 
   // React to login/logout from API without requiring a full app rerender
   useEffect(() => {
     const sync = () => {
-      try {
-        setApiUser(JSON.parse(localStorage.getItem("apiUser") || "null"));
-      } catch {
-        setApiUser(null);
-      }
+      setApiUser(getApiUser());
     };
     window.addEventListener("auth-changed", sync);
     window.addEventListener("storage", sync);

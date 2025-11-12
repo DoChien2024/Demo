@@ -5,10 +5,11 @@ import * as yup from "yup";
 import { Button } from "@mui/material";
 import RHFTextField from "../components/form/RHFTextField";
 import useAuth from "../hooks/useAuth";
+import { getLoggedUser } from "../utils/authHelpers";
 
 export default function Dashboard({ userData, setUserData }) {
   // Fallback to localStorage if prop is missing (e.g., on page refresh)
-  const initial = userData ?? (JSON.parse(localStorage.getItem("loggedUser") || "null") || {});
+  const initial = userData ?? getLoggedUser() ?? {};
   const { token, fetchCurrentUser } = useAuth();
   const [helloName, setHelloName] = useState("");
 

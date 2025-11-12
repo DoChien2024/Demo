@@ -1,36 +1,33 @@
+import { useEffect } from "react";
 import Pagination from "../../components/Pagination";
 import PostModal from "./PostModal";
-import useListPage from "../../hooks/useListPage";
+import usePostsPage from "../../hooks/usePostsPage";
 import useListModal from "../../hooks/useListModal";
 
 export default function PostsList() {
   const {
     items: pageItems,
+    users,
     total,
     totalFiltered,
     loading,
     error,
     params,
     setParams,
+    searchInput,
+    setSearchInput,
     page,
     pageSize,
     totalPages,
     handleCreate,
     handleUpdate,
     handleDelete,
-    handleSync,
     toggleSort,
-    hasChanges,
-  } = useListPage({
-    resource: "posts",
-    endpoint: (p) => (p.search ? "/posts/search" : "/posts"),
-    toItems: (data) => data?.posts || [],
-    defaultParams: { userId: "" },
-    filterFn: (items, params) => {
-      if (!params.userId) return items;
-      return items.filter((item) => String(item.userId) === String(params.userId));
-    },
-  });
+    handleSync,
+    hasLocalChanges,
+    refresh,
+    fetchUsers,
+  } = usePostsPage();
 
   const {
     modalOpen,
@@ -41,29 +38,47 @@ export default function PostsList() {
     handleSave,
   } = useListModal(handleCreate, handleUpdate);
 
+  // Fetch data on mount and when search/filter/sort changes
+  useEffect(() => {
+    refresh(); // Fetch posts
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [params.search, params.userId, params.sortBy, params.sortOrder]);
+
+  // Fetch users on mount
+  useEffect(() => {
+    fetchUsers(); // Fetch users for dropdown
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   return (
     <>
       <div className="list-header" style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
         <h2 style={{ marginRight: "auto" }}>
           Posts ({total})
-          {hasChanges && <span style={{ color: "orange", fontSize: "14px", marginLeft: "8px" }}>● Unsaved</span>}
         </h2>
         <input
           placeholder="Search title..."
-          value={params.search}
-          onChange={(e) => setParams({ ...params, search: e.target.value, page: 1 })}
+          value={searchInput}
+          onChange={(e) => setSearchInput(e.target.value)}
         />
         <select value={params.userId} onChange={(e) => setParams({ ...params, userId: e.target.value, page: 1 })}>
           <option value="">All users</option>
-          {[...Array(10)].map((_, i) => (
-            <option value={i + 1} key={i + 1}>
-              User {i + 1}
+          {users.map((user) => (
+            <option value={user.id} key={user.id}>
+              {user.firstName} {user.lastName} (@{user.username})
             </option>
           ))}
         </select>
-        {hasChanges && (
-          <button onClick={handleSync} style={{ backgroundColor: "#4CAF50", color: "white" }}>
-            Sync
+        {hasLocalChanges && (
+          <button 
+            onClick={handleSync}
+            style={{ 
+              backgroundColor: "#4caf50", 
+              color: "white",
+              fontWeight: "bold" 
+            }}
+          >
+            🔄 Sync
           </button>
         )}
         <button onClick={openCreateModal}>Create</button>
@@ -85,8 +100,8 @@ export default function PostsList() {
           </thead>
           <tbody>
             {pageItems.map((p) => (
-              <tr key={p.id || p.tempId} style={{ backgroundColor: p.tempId ? "#fffacd" : "" }}>
-                <td>{p.id || p.tempId}</td>
+              <tr key={p.id}>
+                <td>{p.id}</td>
                 <td>{p.title}</td>
                 <td>{p.userId}</td>
                 <td>
@@ -100,7 +115,7 @@ export default function PostsList() {
                 </td>
                 <td>
                   <button onClick={() => openEditModal(p)}>View/Edit</button>
-                  <button onClick={() => handleDelete(p.id || p.tempId)}>Delete</button>
+                  <button onClick={() => handleDelete(p.id)}>Delete</button>
                 </td>
               </tr>
             ))}

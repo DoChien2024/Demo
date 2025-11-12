@@ -2,31 +2,26 @@ import { useEffect, useMemo, useState } from "react";
 import { RouterProvider } from "react-router-dom";
 import LoadingScreen from "./components/LoadingScreen";
 import { createAppRouter } from "./routes/router";
+import { getCurrentUser, logout as authLogout } from "./utils/authHelpers";
 
 export default function App() {
-  const [userData, setUserData] = useState(
-    JSON.parse(localStorage.getItem("loggedUser")) || null
-  );
+  const [userData, setUserData] = useState(() => getCurrentUser());
 
   const handleLogout = () => {
     setUserData(null);
-    // Xóa các key lq authentication
-    localStorage.removeItem("loggedUser");
-    localStorage.removeItem("accessToken");
-    localStorage.removeItem("apiUser");
-    localStorage.removeItem("authMode");
-    // ko xóa user là ds all users đã đk 
-    window.dispatchEvent(new Event("auth-changed"));
+    authLogout();
   };
+
   // sync userData vs localStorage
   useEffect(() => {
     const sync = () => {
       try {
-        const u = JSON.parse(localStorage.getItem("loggedUser") || "null");
+        const currentUser = getCurrentUser();
+        
         setUserData((prev) => {
           const prevStr = JSON.stringify(prev);
-          const nextStr = JSON.stringify(u);
-          return prevStr !== nextStr ? u : prev;
+          const nextStr = JSON.stringify(currentUser);
+          return prevStr !== nextStr ? currentUser : prev;
         });
       } catch {
         setUserData(null);
@@ -35,18 +30,9 @@ export default function App() {
     window.addEventListener("auth-changed", sync);
     window.addEventListener("storage", sync);
 
-    const handleBeforeUnload = () => {
-      localStorage.removeItem("loggedUser");
-      localStorage.removeItem("accessToken");
-      localStorage.removeItem("apiUser");
-      localStorage.removeItem("authMode");
-    };
-    // lắng nghe event
-    window.addEventListener("beforeunload", handleBeforeUnload);
     return () => {
       window.removeEventListener("auth-changed", sync);
       window.removeEventListener("storage", sync);
-      window.removeEventListener("beforeunload", handleBeforeUnload);
     };
   }, []);
 // tạo router động

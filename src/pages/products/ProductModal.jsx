@@ -4,7 +4,7 @@ import Modal from "../../components/Modal";
 
 export default function ProductModal({ isOpen, onClose, product, onSave }) {
   const [mode, setMode] = useState("view");
-  const isEdit = !!product?.id || !!product?.tempId;
+  const isEdit = !!product?.id;
 
   const { register, handleSubmit, reset } = useForm({
     defaultValues: {
@@ -49,7 +49,7 @@ export default function ProductModal({ isOpen, onClose, product, onSave }) {
       {mode === "view" && product ? (
         <div>
           <div style={{ marginBottom: "20px" }}>
-            <p><strong>ID:</strong> {product.id || product.tempId}</p>
+            <p><strong>ID:</strong> {product.id}</p>
             <p><strong>Title:</strong> {product.title}</p>
             <p><strong>Category:</strong> {product.category}</p>
             <p><strong>Brand:</strong> {product.brand}</p>

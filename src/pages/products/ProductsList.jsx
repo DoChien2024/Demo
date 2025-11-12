@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import Pagination from "../../components/Pagination";
 import ProductModal from "./ProductModal";
-import useListPage from "../../hooks/useListPage";
+import useProductsPage from "../../hooks/useProductsPage";
 import useListModal from "../../hooks/useListModal";
-import api from "../../api/axios";
+import { getCategories } from "../../api/products";
 
 export default function ProductsList() {
   const [categories, setCategories] = useState([]);
@@ -16,25 +16,19 @@ export default function ProductsList() {
     error,
     params,
     setParams,
+    searchInput,
+    setSearchInput,
     page,
     pageSize,
     totalPages,
     handleCreate,
     handleUpdate,
     handleDelete,
-    handleSync,
     toggleSort,
-    hasChanges,
-  } = useListPage({
-    resource: "products",
-    endpoint: (p) => (p.search ? "/products/search" : "/products"),
-    toItems: (data) => data?.products || [],
-    defaultParams: { category: "" },
-    filterFn: (items, params) => {
-      if (!params.category) return items;
-      return items.filter((item) => item.category === params.category);
-    },
-  });
+    handleSync,
+    hasLocalChanges,
+    refresh,
+  } = useProductsPage();
 
   const {
     modalOpen,
@@ -45,10 +39,15 @@ export default function ProductsList() {
     handleSave,
   } = useListModal(handleCreate, handleUpdate);
 
-  // Fetch categories
+  // Fetch data on mount and when search/filter/sort changes
   useEffect(() => {
-    api
-      .get("/products/categories")
+    refresh(); // Fetch products
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [params.search, params.category, params.sortBy, params.sortOrder]);
+
+  // Fetch categories on mount
+  useEffect(() => {
+    getCategories()
       .then(({ data }) => {
         const arr = Array.isArray(data) ? data : [];
         const normalized = arr
@@ -64,12 +63,11 @@ export default function ProductsList() {
       <div className="list-header" style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
         <h2 style={{ marginRight: "auto" }}>
           Products ({total})
-          {hasChanges && <span style={{ color: "orange", fontSize: "14px", marginLeft: "8px" }}>● Unsaved</span>}
         </h2>
         <input
           placeholder="Search title..."
-          value={params.search}
-          onChange={(e) => setParams({ ...params, search: e.target.value, page: 1 })}
+          value={searchInput}
+          onChange={(e) => setSearchInput(e.target.value)}
         />
         <select
           value={params.category || ""}
@@ -82,9 +80,16 @@ export default function ProductsList() {
             </option>
           ))}
         </select>
-        {hasChanges && (
-          <button onClick={handleSync} style={{ backgroundColor: "#4CAF50", color: "white" }}>
-            Sync
+        {hasLocalChanges && (
+          <button 
+            onClick={handleSync}
+            style={{ 
+              backgroundColor: "#4caf50", 
+              color: "white",
+              fontWeight: "bold" 
+            }}
+          >
+            🔄 Sync
           </button>
         )}
         <button onClick={openCreateModal}>Create</button>
@@ -113,15 +118,15 @@ export default function ProductsList() {
           </thead>
           <tbody>
             {pageItems.map((p) => (
-              <tr key={p.id || p.tempId} style={{ backgroundColor: p.tempId ? "#fffacd" : "" }}>
-                <td>{p.id || p.tempId}</td>
+              <tr key={p.id}>
+                <td>{p.id}</td>
                 <td>{p.title}</td>
                 <td>{p.category}</td>
                 <td>${p.price}</td>
                 <td>{p.rating}</td>
                 <td>
                   <button onClick={() => openEditModal(p)}>View/Edit</button>
-                  <button onClick={() => handleDelete(p.id || p.tempId)}>Delete</button>
+                  <button onClick={() => handleDelete(p.id)}>Delete</button>
                 </td>
               </tr>
             ))}
