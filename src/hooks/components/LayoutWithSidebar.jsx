@@ -1,6 +1,7 @@
-import AppLink from "../components/AppLink";
-import useDashboardSidebar from "../hooks/useDashboardSidebar";
-import { getAuthMode, hasApiAuth } from "../utils/authHelpers";
+import { Outlet } from "react-router-dom";
+import AppLink from "./AppLink";
+import useDashboardSidebar from "../useDashboardSidebar";
+import { getAuthMode, hasApiAuth } from "../../utils/authHelpers";
 
 export default function LayoutWithSidebar({ children }) {
   const {
@@ -64,7 +65,9 @@ export default function LayoutWithSidebar({ children }) {
         )}
       </aside>
 
-      <div className="dashboard-content">{children}</div>
+      <div className="dashboard-content">
+        {children || <Outlet />}
+      </div>
     </div>
   );
 }

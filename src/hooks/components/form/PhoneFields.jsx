@@ -1,6 +1,6 @@
 import { Controller } from "react-hook-form";
 import { TextField, MenuItem, Select, InputAdornment, Button } from "@mui/material";
-import phoneCodes from "../../assets/phoneCodes";
+import phoneCodes from "../../../assets/phoneCodes";
 
 export default function PhoneFields({ control, errors, phoneFields, removePhone }) {
   return phoneFields.map((f, idx) => (

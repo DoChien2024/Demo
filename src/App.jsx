@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { RouterProvider } from "react-router-dom";
-import LoadingScreen from "./components/LoadingScreen";
+import LoadingScreen from "./hooks/components/LoadingScreen";
 import { createAppRouter } from "./routes/router";
 import { getCurrentUser, logout as authLogout } from "./utils/authHelpers";
 

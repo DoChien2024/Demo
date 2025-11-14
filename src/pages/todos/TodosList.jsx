@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import Pagination from "../../components/Pagination";
+import Pagination from "../../hooks/components/Pagination";
 import TodoModal from "./TodoModal";
 import useTodosPage from "../../hooks/useTodosPage";
 import useListModal from "../../hooks/useListModal";

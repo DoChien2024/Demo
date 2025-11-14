@@ -21,6 +21,17 @@ body {
   min-height: 100vh;
 }
 
+/* App Layout */
+.app-layout {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.main-content {
+  flex: 1;
+}
+
 /* 🌟 Hiệu ứng mượt */
 a, button {
   transition: all 0.25s ease;

@@ -1,9 +1,9 @@
 import { FormProvider, useFormContext } from "react-hook-form";
 import { Button, MenuItem } from "@mui/material";
-import RHFTextField from "../components/form/RHFTextField";
-import RHFRadioGroup from "../components/form/RHFRadioGroup";
+import RHFTextField from "../hooks/components/form/RHFTextField";
+import RHFRadioGroup from "../hooks/components/form/RHFRadioGroup";
 import useSignupForm from "../hooks/useSignupForm";
-import PhoneFields from "../components/form/PhoneFields";
+import PhoneFields from "../hooks/components/form/PhoneFields";
 
 /* ----------------- main component ----------------- */
 export default function Signup({ setUserData }) {

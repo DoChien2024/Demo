@@ -1,13 +1,7 @@
-import LayoutWithSidebar from "../components/LayoutWithSidebar";
 import { useState } from "react";
 import { TextField, Button } from "@mui/material";
 
-import { getLoggedUser, getApiUser } from "../utils/authHelpers";
-
 export default function Contact() {
-  const userData = getLoggedUser();
-  const apiUser = getApiUser();
-  
   function StateValidatedForm() {
     const [values, setValues] = useState({ name: "", email: "", message: "" });
     const [errors, setErrors] = useState({});
@@ -75,7 +69,7 @@ export default function Contact() {
     );
   }
 
-  const content = (
+  return (
     <div className="page-container text-center">
       <h2 className="page-title">Contact Page</h2>
       <a href="#">Email: chiendo2024@gmail.com</a>
@@ -84,6 +78,4 @@ export default function Contact() {
       <StateValidatedForm />
     </div>
   );
-
-  return (userData || apiUser) ? <LayoutWithSidebar>{content}</LayoutWithSidebar> : content;
 }

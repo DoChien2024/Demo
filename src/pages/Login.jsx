@@ -1,6 +1,6 @@
 import { FormProvider } from "react-hook-form";
 import { Button, ToggleButton, ToggleButtonGroup } from "@mui/material";
-import RHFTextField from "../components/form/RHFTextField";
+import RHFTextField from "../hooks/components/form/RHFTextField";
 import useLoginForm from "../hooks/useLoginForm";
 
 export default function Login({ setUserData }) {

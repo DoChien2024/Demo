@@ -3,7 +3,7 @@ import { useForm, FormProvider } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 import { Button } from "@mui/material";
-import RHFTextField from "../components/form/RHFTextField";
+import RHFTextField from "../hooks/components/form/RHFTextField";
 import useAuth from "../hooks/useAuth";
 import { getLoggedUser } from "../utils/authHelpers";
 

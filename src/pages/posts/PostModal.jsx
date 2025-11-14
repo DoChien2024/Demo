@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
-import Modal from "../../components/Modal";
+import Modal from "../../hooks/components/Modal";
 
 export default function PostModal({ isOpen, onClose, post, onSave }) {
   const [mode, setMode] = useState("view"); // 'view' or 'edit'

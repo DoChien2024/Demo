@@ -1,6 +1,6 @@
 import { NavLink } from "react-router-dom";
 import { useEffect, useState } from "react";
-import { getApiUser } from "../utils/authHelpers";
+import { getApiUser } from "../../utils/authHelpers";
 
 export default function Header({ userData }) {
   const [apiUser, setApiUser] = useState(() => getApiUser());

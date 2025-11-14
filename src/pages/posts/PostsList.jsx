@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import Pagination from "../../components/Pagination";
+import Pagination from "../../hooks/components/Pagination";
 import PostModal from "./PostModal";
 import usePostsPage from "../../hooks/usePostsPage";
 import useListModal from "../../hooks/useListModal";
